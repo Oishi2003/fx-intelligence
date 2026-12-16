@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends default-jre-hea
 USER airflow
 WORKDIR /opt/fx
 COPY requirements.txt .
-RUN --mount=type=bind,source=.,target=/tmp/fx-context,readonly --mount=type=cache,target=/home/airflow/.cache/pip,uid=50000,gid=0,mode=0775 pip install --timeout 120 --retries 10 --find-links /tmp/fx-context/wheelhouse "apache-airflow==2.10.5" -r requirements.txt
+RUN --mount=type=bind,source=.,target=/tmp/fx-context,readonly --mount=type=cache,target=/home/airflow/.cache/pip,uid=50000,gid=0,mode=0775 if [ -f /tmp/fx-context/wheelhouse/pyspark-3.5.3.tar.gz ]; then pip install --no-index --find-links /tmp/fx-context/wheelhouse "apache-airflow==2.10.5" -r requirements.txt; else pip install --timeout 120 --retries 10 "apache-airflow==2.10.5" -r requirements.txt; fi
 COPY --chown=airflow:root src/ ./src/
 COPY --chown=airflow:root dashboard/ ./dashboard/
 COPY --chown=airflow:root dags/ ./dags/
