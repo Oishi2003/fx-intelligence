@@ -1,12 +1,24 @@
 # FX Intelligence
 
-Financial data engineering and analytics platform. Work in progress; deployment and integration tests are pending.
+A financial data engineering portfolio project. Initial implementation; integration tests have not yet been executed.
 
 ## Architecture
-Frankfurter API → Python ingestion → PySpark/Delta Bronze, Silver and Gold → PostgreSQL → Streamlit. Airflow schedules the pipeline. Databricks is an optional remote execution environment for the Spark transformations.
+Frankfurter historical reference rates → Python → PySpark / Delta Bronze, Silver, Gold → PostgreSQL → Streamlit. Airflow schedules the local pipeline. A separate Databricks notebook uses the same transformations with managed Delta tables.
 
-## Local setup
-Install Docker Desktop with WSL2 and allocate sufficient memory (8 GB or more recommended for the full stack). Copy `.env.example` to `.env`, set a local password, then run `docker compose up --build`. See configuration and commands as implementation progresses.
+## Run locally
+Requires Docker Desktop with Linux containers, internet access and sufficient memory. On Windows PowerShell:
 
-## Data
-Historical reference exchange rates, not live trading quotes. Never commit credentials or private financial data.
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose exec airflow python -m src.pipeline
+docker compose exec airflow python -m pytest -q
+```
+
+Dashboard: http://localhost:8501. Airflow: http://localhost:8080 (standalone credentials in container logs). First Spark execution downloads Delta dependencies. Change the example password before use.
+
+## Data and limitations
+Reference rates, not trading quotes. Daily returns and trailing 20-observation volatility are descriptive; anomalies are three-standard-deviation flags, not predictions. Silver merges by date/base/currency; Bronze retains raw ingestion history. Conflicting rates within a batch resolve to maximum rate as a simple deterministic prototype policy. Gold and warehouse currently recompute history; this is not fully incremental processing. Audit counts are logged to stdout; persistent audit tables are pending. Databricks execution and remote warehouse connectivity require separate setup and validation. No credentials belong in Git.
+
+## Tests
+Transformation tests cover invalid rates, duplicates and daily returns. Live API, Delta, database and Airflow integration testing is pending.
