@@ -4,6 +4,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends default-jre-hea
 USER airflow
 WORKDIR /opt/fx
 COPY requirements.txt .
-RUN pip install --no-cache-dir --timeout 120 --retries 10 "apache-airflow==2.10.5" -r requirements.txt
-COPY --chown=airflow:root . .
+RUN --mount=type=bind,source=.,target=/tmp/fx-context,readonly --mount=type=cache,target=/home/airflow/.cache/pip,uid=50000,gid=0,mode=0775 pip install --timeout 120 --retries 10 --find-links /tmp/fx-context/wheelhouse "apache-airflow==2.10.5" -r requirements.txt
+COPY --chown=airflow:root src/ ./src/
+COPY --chown=airflow:root dashboard/ ./dashboard/
+COPY --chown=airflow:root dags/ ./dags/
+COPY --chown=airflow:root databricks/ ./databricks/
+COPY --chown=airflow:root sql/ ./sql/
+COPY --chown=airflow:root tests/ ./tests/
+COPY --chown=airflow:root README.md .
 ENV PYTHONPATH=/opt/fx
